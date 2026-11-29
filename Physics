@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جهت نیرو با دست راست</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#efeaff;--card:#fff;--ink:#1a1446;--B:#2e6bff;--V:#f5a000;--F:#ff2e7e;--floor:#ddd5ff;--grid:#bcaff6;--skin:#ffd5b5;--mute:#5b5390;--sh:#1a1446;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#110c30;--card:#1b1548;--ink:#f1edff;--B:#6a9bff;--V:#ffc233;--F:#ff5c9a;--floor:#2b2370;--grid:#4b40a0;--skin:#e8b996;--mute:#a9a0dc;--sh:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#110c30;--card:#1b1548;--ink:#f1edff;--B:#6a9bff;--V:#ffc233;--F:#ff5c9a;--floor:#2b2370;--grid:#4b40a0;--skin:#e8b996;--mute:#a9a0dc;--sh:#000;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.8}
+main{max-width:560px;margin:0 auto;padding:14px 14px 40px;display:grid;gap:14px}
+h1{font-size:1.9rem;line-height:1.4;font-weight:900;margin:6px 0 0}
+.sub{margin:0;color:var(--mute)}
+.card{background:var(--card);border:2.5px solid var(--ink);border-radius:22px;box-shadow:5px 5px 0 var(--sh);padding:12px}
+canvas{width:100%;display:block;border-radius:14px;touch-action:pan-y;cursor:grab}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2.5px solid var(--ink);border-radius:16px;overflow:hidden;box-shadow:4px 4px 0 var(--sh);background:var(--card)}
+.seg button{border:0;padding:11px;font:inherit;font-weight:900;background:transparent;color:var(--ink);cursor:pointer}
+.seg button.on{background:var(--ink);color:var(--card)}
+.steps{display:grid;gap:6px;margin-top:10px}
+.stp{display:flex;gap:10px;align-items:center;text-align:start;padding:7px 10px;border:2px solid var(--ink);border-radius:14px;background:transparent;color:var(--ink);font:inherit;font-weight:700;opacity:.5;cursor:pointer}
+.stp b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:var(--t,#fff)}
+.stp.on{opacity:1}
+.stp.cur{background:var(--c);color:var(--t,#fff)}
+.stp.cur b{background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px;margin-top:10px}
+.btn{flex:1;padding:10px;border:2.5px solid var(--ink);border-radius:14px;background:var(--V);color:#1a1446;font:inherit;font-weight:900;cursor:pointer;box-shadow:3px 3px 0 var(--sh)}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.calc{font-size:.92rem}
+.calc .ct{font-weight:900;font-size:1.05rem;margin-bottom:2px}
+.calc .fm{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:700;font-size:1rem}
+.calc .rs{direction:ltr;unicode-bidi:isolate;text-align:center;font-weight:900;font-size:1.6rem;color:var(--F);margin:2px 0}
+.ctl{display:grid;gap:10px}
+.ctl label{display:flex;justify-content:space-between;font-weight:700}
+.ctl b{background:var(--ink);color:var(--card);padding:0 10px;border-radius:99px;font-size:.88rem}
+input[type=range]{width:100%;accent-color:var(--F);margin:2px 0}
+button:focus-visible,input:focus-visible{outline:3px solid var(--F);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>جهت نیرو را با دست راست پیدا کن</h1>
+<p class="sub">صحنه را با انگشت بچرخان و زاویه و اندازه‌ها را عوض کن؛ محاسبه زنده زیرش است.</p>
+</header>
+<div class="seg" id="seg"><button class="on" data-m="0">بار متحرک</button><button data-m="1">سیم حامل جریان</button></div>
+<section class="card">
+<canvas id="cv"></canvas>
+<div class="steps" id="steps">
+<button class="stp" data-s="1" style="--c:var(--V);--t:#1a1446"><b>۱</b><span></span></button>
+<button class="stp" data-s="2" style="--c:var(--B)"><b>۲</b><span>انگشت‌ها را به سمت B خم کن</span></button>
+<button class="stp" data-s="3" style="--c:var(--F)"><b>۳</b><span>شست، جهت F را نشان می‌دهد</span></button>
+</div>
+<div class="row"><button class="btn" id="pl"></button><button class="btn alt" id="sg"></button></div>
+</section>
+<section class="card calc" id="calc"></section>
+<section class="card ctl">
+<div><label><span>زاویه θ</span><b id="tho"></b></label><input id="th" type="range" min="0" max="180" step="5" value="60"></div>
+<div><label><span id="l2">سرعت ذره</span><b id="o2"></b></label><input id="s2" type="range"></div>
+<div><label><span id="l3">میدان B</span><b id="o3"></b></label><input id="s3" type="range"></div>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),f=(n,d=0)=>n.toLocaleString('fa-IR',{maximumFractionDigits:d});
+const cv=$('cv');
+const st={mode:0,th:60,v:3,b:4,i:5,bw:.3,pos:true,step:3,run:!matchMedia('(prefers-reduced-motion: reduce)').matches};
+let yaw=.55,pit=.62,W=0,H=0,t=0,tm=0,C={},lastStep=-1,drag=null;
+function cols(){const g=getComputedStyle(document.documentElement);['B','V','F','ink','floor','grid','skin','card'].forEach(k=>C[k]=g.getPropertyValue('--'+k).trim());if(window.applyColors)applyColors()}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>setTimeout(cols,50));
+let R;try{R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap}catch(e){}
+const S3=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100),Yv=new THREE.Vector3(0,1,0),Mx=new THREE.Matrix4(),O=new THREE.Vector3();
+const mat=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.45,metalness:.08},o||{}));
+S3.add(new THREE.HemisphereLight(0xffffff,0x8f86d8,.8));
+const key=new THREE.DirectionalLight(0xffffff,.85);key.position.set(4,10,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-6,right:6,top:6,bottom:-6,near:1,far:30});key.shadow.camera.updateProjectionMatrix();key.shadow.radius=5;S3.add(key);
+// stage: glass plane (the plane of v and B) floating above a base slab
+const slabM=[0,1,2,3,4,5].map(()=>mat(0xffffff,{roughness:.8})),slab=new THREE.Mesh(new THREE.BoxGeometry(7,.3,7),slabM);slab.position.y=-2.65;slab.receiveShadow=true;S3.add(slab);
+const slabE=new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry),new THREE.LineBasicMaterial({color:0}));slabE.position.copy(slab.position);S3.add(slabE);
+const glass=new THREE.Mesh(new THREE.PlaneGeometry(6,6).rotateX(-Math.PI/2),mat(0xffffff,{transparent:true,opacity:.4,side:THREE.DoubleSide,depthWrite:false,roughness:.3}));S3.add(glass);
+const edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(6,.001,6)),new THREE.LineBasicMaterial({color:0}));S3.add(edge);
+let grid;function mkGrid(){if(grid)S3.remove(grid);grid=new THREE.GridHelper(6,6,new THREE.Color(C.grid),new THREE.Color(C.grid));S3.add(grid)}
+
+function arrow(c){const g=new THREE.Group(),m=mat(c,{roughness:.3,metalness:.15,transparent:true}),sh=new THREE.Mesh(new THREE.CylinderGeometry(.075,.075,1,18).translate(0,.5,0),m),hd=new THREE.Mesh(new THREE.ConeGeometry(.22,.55,22),m);sh.castShadow=hd.castShadow=true;g.add(sh,hd);g.m=m;S3.add(g);
+ g.set=(a,b)=>{const d=b.clone().sub(a),L=d.length();g.position.copy(a);if(L<1e-4)return;g.quaternion.setFromUnitVectors(Yv,d.normalize());sh.scale.y=Math.max(L-.5,.02);hd.position.y=L-.27};return g}
+function mkTag(w,h){const k=document.createElement('canvas');k.width=w*2;k.height=h*2;const tx=new THREE.CanvasTexture(k),sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false}));sp.renderOrder=10;sp.scale.set(w/60,h/60,1);S3.add(sp);
+ const o={sp,txt:'',bg:'',fg:'',set(t,bg,fg){o.txt=t;o.bg=bg;o.fg=fg;const c=k.getContext('2d'),x=5,y=5,ww=k.width-10,hh=k.height-10,r=hh/2;c.clearRect(0,0,k.width,k.height);c.font=`900 ${h*1.1}px Vazirmatn,Tahoma,sans-serif`;c.fillStyle=C[bg]||bg;c.strokeStyle=C.ink;c.lineWidth=5;c.beginPath();c.moveTo(x+r,y);c.arcTo(x+ww,y,x+ww,y+hh,r);c.arcTo(x+ww,y+hh,x,y+hh,r);c.arcTo(x,y+hh,x,y,r);c.arcTo(x,y,x+ww,y,r);c.closePath();c.fill();c.stroke();c.fillStyle=C[fg]||fg;c.textAlign='center';c.textBaseline='middle';c.fillText(t,k.width/2,k.height/2+4);tx.needsUpdate=true},redraw(){o.set(o.txt||' ',o.bg||'card',o.fg||'ink')}};return o}
+const aB=arrow(0x2e6bff),aV=arrow(0xf5a000),aF=arrow(0xff2e7e),aF1=arrow(0x2e6bff),aF2=arrow(0x2e6bff);aF1.m.opacity=aF2.m.opacity=.4;
+const tB=mkTag(56,56),tV=mkTag(56,56),tT=mkTag(56,56),tF=mkTag(56,56),tS=mkTag(40,40),tN=mkTag(360,56);
+tB.set('B','B','#ffffff');tT.set('θ','card','ink');tF.set('F','F','#ffffff');tS.sp.position.set(0,0,0);
+
+// charge, wire
+const dotM=mat(0xf5a000,{emissive:0xf5a000,emissiveIntensity:.5,roughness:.3}),tail=[],wdots=[];
+for(let i=0;i<8;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.12,14,10),dotM);S3.add(m);tail.push(m)}
+const wire=new THREE.Mesh(new THREE.CylinderGeometry(.1,.1,6.4,20),mat(0xd98a3d,{metalness:.7,roughness:.3}));wire.castShadow=true;S3.add(wire);
+for(let i=0;i<7;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),dotM);S3.add(m);wdots.push(m)}
+const ball=new THREE.Mesh(new THREE.SphereGeometry(.3,32,24),mat(0x1a1446,{roughness:.25,metalness:.3}));ball.castShadow=true;S3.add(ball);
+
+// shaded 3D right hand: fingers along v, tips curl toward B, thumb up = F
+const skin=mat(0xffd5b5,{roughness:.6}),hand=new THREE.Group(),fing=new THREE.Group(),thumb=new THREE.Group();
+function seg(len,r){const g=new THREE.Group(),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,len,16).rotateZ(Math.PI/2).translate(len/2,0,0),skin),a=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),skin),b=a.clone();b.position.x=len;c.castShadow=a.castShadow=b.castShadow=true;g.add(c,a,b);return g}
+const palm=new THREE.Mesh(new THREE.BoxGeometry(.95,.86,.22),skin);palm.position.set(-.375,.51,0);palm.castShadow=true;fing.add(palm);
+[.2,.38,.56,.74].forEach(y=>{const s1=seg(.6,.08),s2=seg(.5,.075);s1.position.set(.1,y,0);s2.position.set(.6,0,0);s2.rotation.y=.65;s1.add(s2);fing.add(s1)});
+const tCyl=new THREE.Mesh(new THREE.CylinderGeometry(.1,.095,1,16).translate(0,.5,0),skin),thumbTip=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),mat(0xff2e7e,{emissive:0xff2e7e,emissiveIntensity:.35}));
+tCyl.scale.y=.95;thumbTip.position.y=.97;tCyl.castShadow=thumbTip.castShadow=true;thumb.add(tCyl,thumbTip);thumb.position.set(-.05,.94,0);hand.add(fing,thumb);S3.add(hand);
+
+// curl arc from v toward B
+let arcTh=-1,arc=null;const arcM=mat(0x2e6bff,{roughness:.3}),arcHead=new THREE.Mesh(new THREE.ConeGeometry(.17,.42,18),arcM);arcHead.position.set(1.3,.05,.21);arcHead.quaternion.setFromUnitVectors(Yv,new THREE.Vector3(0,0,-1));S3.add(arcHead);
+function mkArc(){if(arc){S3.remove(arc);arc.geometry.dispose()}const a=st.th*Math.PI/180,pts=[];for(let j=0;j<=28;j++){const al=a*(1-j/28);pts.push(new THREE.Vector3(1.3*Math.cos(al),.05,1.3*Math.sin(al)))}arc=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.045,8),arcM);arc.castShadow=true;S3.add(arc);arcTh=st.th}
+
+function applyColors(){[aB,aF1,aF2,arcM===0?0:{m:arcM}].forEach(x=>x&&x.m.color.set(C.B));aV.m.color.set(C.V);dotM.color.set(C.V);dotM.emissive.set(C.V);aF.m.color.set(C.F);skin.color.set(C.skin);thumbTip.material.color.set(C.F);thumbTip.material.emissive.set(C.F);
+ slabM[2].color.set(C.floor);[0,1,3,4,5].forEach(i=>slabM[i].color.set(C.floor).multiplyScalar(.5));glass.material.color.set(C.floor);ball.material.color.set(C.ink);
+ slabE.material.color.set(C.ink);edge.material.color.set(C.ink);mkGrid();[tB,tV,tT,tF,tS,tN].forEach(t=>t.redraw())}
+
+function resize(){if(!R)return;W=cv.clientWidth;H=Math.round(W*.95);R.setSize(W,H,false);cv.style.height=H+'px';cam.aspect=W/H;cam.updateProjectionMatrix()}
+cv.style.background='radial-gradient(ellipse at 50% 42%,var(--card),var(--floor) 150%)';
+function setT(o,t,bg,fg){if(o.txt!==t||o.bg!==bg||o.fg!==fg)o.set(t,bg,fg)}
+function draw(){if(!R)return;if(cv.clientWidth!==W)resize();
+ const a=st.th*Math.PI/180,s=Math.sin(a),vd=new THREE.Vector3(Math.cos(a),0,s),S=st.step,w=st.mode,az=-yaw,d=14.5;
+ cam.position.set(d*Math.cos(pit)*Math.sin(az),-.1+d*Math.sin(pit),d*Math.cos(pit)*Math.cos(az));cam.lookAt(0,-.1,0);
+ aB.set(O,new THREE.Vector3(2.7,0,0));tB.sp.position.set(3.35,.3,0);
+ aF1.set(new THREE.Vector3(-2.7,0,-2),new THREE.Vector3(2.7,0,-2));aF2.set(new THREE.Vector3(-2.7,0,2),new THREE.Vector3(2.7,0,2));
+ aV.set(O,vd.clone().multiplyScalar(2.3));aV.m.opacity=S>=1?1:.25;tV.sp.position.copy(vd).multiplyScalar(3).setY(.3);setT(tV,w?'I':'v','V','#1a1446');
+ ball.visible=!w;tS.sp.visible=!w;tail.forEach((m,i)=>{m.visible=!w;const ph=(tm*.5+i/8)%1;m.position.copy(vd).multiplyScalar(-2.4+2.4*ph);m.scale.setScalar(.35+.65*ph)});
+ wire.visible=!!w;wire.quaternion.setFromUnitVectors(Yv,vd);wdots.forEach((m,i)=>{m.visible=!!w;m.position.copy(vd).multiplyScalar(((tm*.3+i/7)%1)*6-3)});
+ if(!w)setT(tS,st.pos?'+':'−','ink','card');
+ const zl=new THREE.Vector3().crossVectors(vd,Yv);hand.visible=S>=1;hand.quaternion.setFromRotationMatrix(Mx.makeBasis(vd,Yv,zl));hand.position.copy(zl).multiplyScalar(.55);thumb.visible=S>=3&&s>.02;
+ if(arcTh!==st.th)mkArc();const cu=S>=2&&s>.03;arc.visible=cu;arcHead.visible=cu;tT.sp.visible=cu;tT.sp.position.set(1.95*Math.cos(a/2),.3,1.95*Math.sin(a/2));
+ const prod=w?st.i*st.bw/5:st.v*st.b/30,Lf=2.1*s*(.35+.65*prod),sg=(w||st.pos)?1:-1,fo=S>=3&&s>.02;
+ aF.visible=fo;tF.sp.visible=fo;if(fo){aF.set(O,new THREE.Vector3(0,Lf*sg,0));tF.sp.position.set(0,(Lf+.65)*sg,0)}
+ tN.sp.visible=s<.02;if(s<.02){tN.sp.position.set(0,2.2,0);setT(tN,(w?'I':'v')+' موازی B است ⇒ F = ۰','card','ink')}
+ R.render(S3,cam)}
+
+function steps(){const b=document.querySelectorAll('.stp');b.forEach((e,i)=>{const n=i+1;e.classList.toggle('on',n<=st.step);e.classList.toggle('cur',n==st.step)});b[0].lastChild.textContent=st.mode?'چهار انگشت را در جهت جریان I بگیر':'چهار انگشت را در جهت سرعت v بگیر'}
+function calc(){const th=st.th,s=Math.sin(th*Math.PI/180),sf=f(+s.toFixed(3),3),r=(x,d)=>f(+x.toFixed(d),d),z=s<.01;let h;
+ if(st.mode){const F=st.bw*st.i*.2*s;h=`<div class="ct">محاسبه: نیروی وارد بر سیم</div><div>معلوم: B = ${f(st.bw,1)} T ، I = ${f(st.i)} A ، L = ۰٫۲ m ، θ = ${f(th)}°</div><div class="fm">F = B · I · L · sinθ</div><div class="fm">F = (${f(st.bw,1)})(${f(st.i)})(۰٫۲)(${sf})</div><div class="rs">F = ${r(F,2)} N</div><div>${z?'I موازی B است، sinθ = ۰ و نیرو صفر است.':'F بر I و B عمود است؛ جهتش را شست نشان می‌دهد.'}</div>`}
+ else{const F=1.6*st.v*st.b*s;h=`<div class="ct">محاسبه: نیروی وارد بر بار</div><div>معلوم: q = ۱٫۶×۱۰⁻¹۹ C ، v = ${f(st.v,1)}×۱۰⁶ m/s ، B = ${f(st.b)}×۱۰⁻³ T ، θ = ${f(th)}°</div><div class="fm">F = q · v · B · sinθ</div><div class="fm">F = (۱٫۶×۱۰⁻¹۹)(${f(st.v,1)}×۱۰⁶)(${f(st.b)}×۱۰⁻³)(${sf})</div><div class="rs">F = ${r(F,1)} ×۱۰⁻¹⁶ N</div><div>${z?'v موازی B است، sinθ = ۰ و نیرو صفر است.':'F بر v و B عمود است؛ شست برای بار مثبت جهت F را نشان می‌دهد.'+(st.pos?'':' برای بار منفی جهت واقعی برعکس است (فلش F پایین).')}</div>`}
+ $('calc').innerHTML=h}
+function ui(){const w=st.mode,a=$('s2'),b=$('s3');$('tho').textContent=f(st.th)+'°';
+ $('o2').textContent=w?f(st.i)+' A':f(st.v,1)+' ×۱۰⁶ m/s';$('o3').textContent=w?f(st.bw,1)+' T':f(st.b)+' mT';
+ $('l2').textContent=w?'شدت جریان I':'سرعت ذره v';$('pl').textContent=st.run?'توقف ⏸':'پخش مرحله‌ای ▶';
+ $('sg').style.display=w?'none':'';$('sg').textContent=st.pos?'بار مثبت (پروتون)':'بار منفی (الکترون)';
+ document.querySelectorAll('#seg button').forEach(e=>e.classList.toggle('on',+e.dataset.m==w));steps();calc()}
+function setRanges(){const w=st.mode,a=$('s2'),b=$('s3');
+ if(w){a.min=1;a.max=10;a.step=1;a.value=st.i;b.min=.1;b.max=.5;b.step=.1;b.value=st.bw}else{a.min=1;a.max=5;a.step=.5;a.value=st.v;b.min=2;b.max=6;b.step=1;b.value=st.b}ui()}
+$('th').oninput=e=>{st.th=+e.target.value;ui()};
+$('s2').oninput=e=>{st[st.mode?'i':'v']=+e.target.value;ui()};
+$('s3').oninput=e=>{st[st.mode?'bw':'b']=+e.target.value;ui()};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.mode=+b.dataset.m;setRanges()};
+$('pl').onclick=()=>{st.run=!st.run;if(st.run&&st.step>=3)st.step=1;tm0=0;ui()};
+$('sg').onclick=()=>{st.pos=!st.pos;ui()};
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b)return;st.step=+b.dataset.s;st.run=false;ui()};
+let tm0=0,last=performance.now();
+function tick(now){requestAnimationFrame(tick);const dt=Math.min((now-last)/1000,.05);last=now;
+ if(st.run){tm+=dt;tm0+=dt;const hold=st.step==3?3:1.7;if(tm0>hold){tm0=0;st.step=st.step>=3?1:st.step+1;steps()}}
+ draw()}
+cv.addEventListener('pointerdown',e=>{drag=e.clientX;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(drag===null)return;yaw-=(e.clientX-drag)*.008;drag=e.clientX});
+['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>drag=null));
+cols();resize();setRanges();requestAnimationFrame(tick);
+</script>
+</body>
+</html>
